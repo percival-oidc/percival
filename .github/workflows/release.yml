@@ -55,7 +55,10 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - uses: actions/attest-build-provenance@v3
+      # GitHub stores attestations for public repositories (private ones need a paid plan),
+      # so the provenance starts once the repository is public.
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v4
         with:
           subject-name: ghcr.io/${{ github.repository }}
           subject-digest: ${{ steps.push.outputs.digest }}

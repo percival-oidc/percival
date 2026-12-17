@@ -173,7 +173,7 @@ Any other `client_id` is rejected, like a real provider would. With `permissive:
 
 ## Releases
 
-Publishing a GitHub release whose tag is a version, like `v1.2.0`, runs `.github/workflows/release.yml`: it builds the image for amd64 and arm64 and pushes it to `ghcr.io/percival-oidc/percival` with the tags `1.2.0`, `1.2`, `1` and `latest`, plus a signed build provenance. A prerelease doesn't move `latest`, and a `v0.x` release doesn't get the major-only tag.
+Publishing a GitHub release whose tag is a version, like `v1.2.0`, runs `.github/workflows/release.yml`: it builds the image for amd64 and arm64 and pushes it to `ghcr.io/percival-oidc/percival` with the tags `1.2.0`, `1.2`, `1` and `latest`, plus a signed build provenance once the repository is public. A prerelease doesn't move `latest`, and a `v0.x` release doesn't get the major-only tag.
 
 ## Guides
 
