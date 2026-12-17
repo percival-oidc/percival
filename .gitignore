@@ -1,0 +1,7 @@
+# Build & test artifacts
+coverage.out
+coverage.html
+tmp/
+
+# OS
+.DS_Store

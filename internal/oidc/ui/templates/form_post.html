@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Signing in · Percival</title>
+  {{template "style"}}
+</head>
+<body onload="document.forms[0].submit()">
+  <main class="card">
+    {{template "brand"}}
+    <h1>Signing in…</h1>
+    <form method="post" action="{{.Action}}">
+      {{range .Fields}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{end}}
+      <noscript>
+        <p class="lead">JavaScript is off, so continue by hand.</p>
+        <button class="btn primary" type="submit">Continue</button>
+      </noscript>
+    </form>
+  </main>
+</body>
+</html>

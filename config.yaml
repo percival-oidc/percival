@@ -1,0 +1,42 @@
+# Percival settings. Every field is optional; see README for what each one does.
+# Percival reads this file from the working directory, or from CONFIG_FILE.
+
+issuer: http://localhost:8080
+# tenant_id: 00000000-0000-0000-0000-000000000000
+# token_ttl: 1h
+# refresh_ttl: 24h
+# signing_key_file: signing-key.pem   # relative to this file; generated at startup when unset
+
+# workload_identity:
+#   default_audience: api://percival/token-exchange
+
+# Also accept client_ids that aren't registered below, with any redirect_uri and secret.
+# permissive: true
+
+users:
+  - username: alice                    # no password: signs in with a click
+    claims:
+      name: Alice Perez
+      preferred_username: alice@example.com
+      employee_id: 12345
+      roles: [admin]
+  - username: bob
+    password: bob                      # asks for it, so you can try a wrong one
+    claims:
+      name: Bob Silva
+      email: bob@example.com
+      employee_id: 67890
+
+clients:
+  - client_id: web-app                 # public: logs users in with PKCE
+    redirect_uris: [http://localhost:8000/callback]
+
+  # - client_id: orders-api            # an API that does OBO with workload identity
+  #   identifier_uris: [api://orders]
+  #   federated_credentials:
+  #     - issuer: https://kubernetes.default.svc.cluster.local
+  #       subject: system:serviceaccount:orders:api
+  #
+  # - client_id: reports               # a confidential app
+  #   client_secret: dev-secret
+  #   roles: [orders.read]

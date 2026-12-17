@@ -1,0 +1,23 @@
+# Git and CI
+.git/
+.gitignore
+.github/
+
+# Build and test artifacts
+tmp/
+coverage.out
+coverage.html
+.gocache/
+
+# Docs
+*.md
+docs/
+
+# Docker
+Dockerfile
+.dockerignore
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Sign in · Percival</title>
+  {{template "style"}}
+</head>
+<body>
+  <main class="card">
+    {{template "brand"}}
+    <h1>Sign in</h1>
+    {{template "request" .}}
+
+    <form class="signin" method="post" action="authorize">
+      {{template "request-fields" .}}
+      <label class="field">
+        Username
+        <input name="username" value="{{.Username}}" autocomplete="username"
+               autocapitalize="none" spellcheck="false" {{if not .Username}}autofocus{{end}}>
+      </label>
+      <label class="field">
+        Password
+        <input type="password" name="password" autocomplete="current-password" {{if .Username}}autofocus{{end}}>
+      </label>
+      {{if .Error}}<div class="note error" role="alert">{{.Error}}</div>{{end}}
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+
+    <div class="divider">or pick a user</div>
+    <form method="post" action="authorize" class="users">
+      {{template "request-fields" .}}
+      {{range .Users}}
+      <button class="user" type="submit" name="username" value="{{.Username}}">
+        {{template "user" .}}
+        <span class="arrow" aria-hidden="true">→</span>
+      </button>
+      {{end}}
+    </form>
+
+    <form method="post" action="authorize" class="cancel">
+      {{template "request-fields" .}}
+      <button class="btn ghost" type="submit" name="action" value="cancel">Cancel and go back to {{.ClientID}}</button>
+    </form>
+    {{template "footer"}}
+  </main>
+</body>
+</html>

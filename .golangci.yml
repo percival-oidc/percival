@@ -1,0 +1,39 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - errcheck       # dropped errors, `_ = f()` and unchecked type assertions
+    - bodyclose
+    - staticcheck    # includes the SA* rules
+    - unused
+    - govet
+    - modernize      # newer stdlib/language idioms (slices, maps, min/max, any, range int...)
+    - gocyclo
+    - lll
+    - unparam
+    - nakedret
+    - prealloc
+    - misspell
+  settings:
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+    govet:
+      enable-all: true
+      disable:
+        - shadow
+    gocyclo:
+      min-complexity: 15
+    lll:
+      tab-width: 4
+    misspell:
+      locale: US
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [errcheck, bodyclose, gocyclo, lll]
+
+formatters:
+  enable:
+    - goimports
