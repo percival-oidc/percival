@@ -24,7 +24,7 @@ var templateFS embed.FS
 //go:embed assets
 var assetsFS embed.FS
 
-// Assets holds the files the pages load, such as the login backdrop.
+// Assets holds the files the pages load: the fonts and the favicon.
 var Assets = mustSub(assetsFS, "assets")
 
 func mustSub(fsys fs.FS, dir string) fs.FS {
@@ -35,7 +35,9 @@ func mustSub(fsys fs.FS, dir string) fs.FS {
 	return sub
 }
 
-var templates = template.Must(template.ParseFS(templateFS, "templates/*.html"))
+var templates = template.Must(template.New("").Funcs(template.FuncMap{
+	"inc": func(i int) int { return i + 1 },
+}).ParseFS(templateFS, "templates/*.html"))
 
 // Render writes page name with data.
 func Render(w http.ResponseWriter, status int, name string, data any) {
@@ -65,7 +67,7 @@ type ClaimView struct{ Key, Value string }
 type UserView struct {
 	Username, Name, Initials, Subtitle string
 	Claims                             []ClaimView
-	Hue                                int
+	Tone                               int // the avatar's colors: one of four, fixed by the username
 	HasPassword                        bool
 }
 
@@ -89,7 +91,7 @@ func newUserView(p *provider.Provider, u *config.User) UserView {
 	v.Initials = initials(v.Name)
 	h := fnv.New32a()
 	h.Write([]byte(u.Username)) //nolint:errcheck // hash.Hash.Write never fails
-	v.Hue = int(h.Sum32() % 360)
+	v.Tone = int(h.Sum32() % 4)
 	keys := make([]string, 0, len(c))
 	for k := range c {
 		if !hiddenInCard[k] {

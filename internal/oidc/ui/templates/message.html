@@ -5,11 +5,21 @@
   {{template "style"}}
 </head>
 <body>
-  <main class="card">
-    {{template "brand"}}
-    <h1>{{.Title}}</h1>
-    <p class="lead">{{.Detail}}</p>
-    {{template "footer"}}
-  </main>
+  <div class="shell">
+    <div class="frame">
+      <aside class="panel">
+        {{template "brand"}}
+        <p class="panel-title">A mock OpenID Connect provider for local development.</p>
+        {{template "castle"}}
+      </aside>
+      <main class="content wide">
+        <div>
+          <h1>{{.Title}}</h1>
+          <p class="lead">{{.Detail}}</p>
+          <p class="cancel"><a href="./">Go to Percival's home page</a> to see its users and apps.</p>
+        </div>
+      </main>
+    </div>
+  </div>
 </body>
 </html>

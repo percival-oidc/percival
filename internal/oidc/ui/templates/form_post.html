@@ -5,16 +5,26 @@
   {{template "style"}}
 </head>
 <body onload="document.forms[0].submit()">
-  <main class="card">
-    {{template "brand"}}
-    <h1>Signing in…</h1>
-    <form method="post" action="{{.Action}}">
-      {{range .Fields}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{end}}
-      <noscript>
-        <p class="lead">JavaScript is off, so continue by hand.</p>
-        <button class="btn primary" type="submit">Continue</button>
-      </noscript>
-    </form>
-  </main>
+  <div class="shell">
+    <div class="frame">
+      <aside class="panel">
+        {{template "brand"}}
+        <p class="panel-title">Taking you back to your app.</p>
+        {{template "castle"}}
+      </aside>
+      <main class="content">
+        <div>
+          <h1>Signing in…</h1>
+          <form method="post" action="{{.Action}}">
+            {{range .Fields}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{end}}
+            <noscript>
+              <p class="lead">JavaScript is off, so continue by hand.</p>
+              <p><button class="btn" type="submit">Continue</button></p>
+            </noscript>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
 </body>
 </html>

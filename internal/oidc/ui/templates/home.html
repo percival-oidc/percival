@@ -5,41 +5,88 @@
   {{template "style"}}
 </head>
 <body>
-  <main class="card wide">
-    {{template "brand"}}
-    <h1>A mock OIDC provider for local development</h1>
-    <p class="lead">Issuer <code>{{.Issuer}}</code> · <a href="{{.Issuer}}/.well-known/openid-configuration">discovery</a> · <a href="{{.Issuer}}/jwks">jwks</a></p>
+  <div class="page">
+    <header class="hero">
+      <div class="top">
+        {{template "brand"}}
+        <span>Mock OIDC provider · keys and tokens reset on restart</span>
+      </div>
+      <div class="body">
+        <div class="text">
+          <p class="label">Point your app at</p>
+          <div class="issuer">
+            <code id="issuer">{{.Issuer}}</code>
+            <button class="copy" type="button" data-copy="issuer">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <p class="lead">Your OIDC library finds everything else through discovery.</p>
+          <div class="endpoints">
+            <a href="{{.Issuer}}/.well-known/openid-configuration">/.well-known/openid-configuration</a>
+            <a href="{{.Issuer}}/jwks">/jwks</a>
+            <span>Tokens signed with RS256</span>
+          </div>
+        </div>
+        {{template "castle"}}
+      </div>
+    </header>
 
-    <h2>Users</h2>
-    <div class="users">
+    <section class="card">
+      <div class="card-head">
+        <h2>Users</h2>
+        <span>Those without a password sign in with any</span>
+      </div>
       {{range .Users}}
-      <div class="user static">{{template "user" .}}</div>
+      <div class="person">
+        {{template "avatar" .}}
+        <div class="who">
+          <div class="name">{{.Name}}<span class="mono">{{.Username}}</span></div>
+          <div class="sub">{{.Subtitle}}</div>
+        </div>
+        <div class="pills">
+          {{template "claims" .}}
+          {{if .HasPassword}}<span class="pill rose">{{template "lock"}}password</span>{{else}}<span class="pill">any password</span>{{end}}
+        </div>
+      </div>
       {{end}}
-    </div>
+    </section>
 
-    <h2>Registered apps</h2>
-    {{if .Permissive}}
-    <div class="note">Permissive mode: client_ids that aren't registered are accepted too, with any <code>redirect_uri</code> and any <code>client_secret</code>.</div>
-    {{end}}
-    {{if .Clients}}
-    <table>
-      <tr><th>client_id</th><th>Authentication</th><th>Details</th></tr>
-      {{range .Clients}}
-      <tr>
-        <td class="mono">{{.ID}}</td>
-        <td>{{.Kind}}</td>
-        <td class="mono">
-          {{range .IdentifierURIs}}<div>exposes {{.}}</div>{{end}}
-          {{range .RedirectURIs}}<div>redirect {{.}}</div>{{end}}
-          {{range .Federated}}<div>trusts {{.}}</div>{{end}}
-        </td>
-      </tr>
+    <section class="card">
+      <div class="card-head">
+        <h2>Apps</h2>
+        <span>Only these can sign users in, and only to these URIs</span>
+      </div>
+      {{if .Permissive}}
+      <div class="note">Permissive mode: client_ids that aren't registered are accepted too, with any <code>redirect_uri</code> and any <code>client_secret</code>.</div>
       {{end}}
-    </table>
-    {{else if not .Permissive}}
-    <div class="note">No apps are registered, so every login fails with an unknown <code>client_id</code>. Add them under <code>clients</code> in the config file.</div>
-    {{end}}
-    {{template "footer"}}
-  </main>
+      {{range .Clients}}
+      <div class="app">
+        <span class="id">{{.ID}}</span>
+        <span class="kind">{{range .Kinds}}<span class="pill {{.Tone}}">{{.Label}}</span>{{end}}</span>
+        <span class="details">
+          {{range .RedirectURIs}}<div>→ {{.}}</div>{{end}}
+          {{range .IdentifierURIs}}<div>exposes {{.}}</div>{{end}}
+          {{range .Federated}}<div>trusts {{.}}</div>{{end}}
+          {{if not (or .RedirectURIs .IdentifierURIs .Federated)}}<div class="faint">no redirects</div>{{end}}
+        </span>
+      </div>
+      {{else}}{{if not .Permissive}}
+      <div class="note">No apps are registered, so every login fails with an unknown <code>client_id</code>. Add them under <code>clients</code> in the config file.</div>
+      {{end}}{{end}}
+    </section>
+  </div>
+  <script>
+    document.querySelectorAll("[data-copy]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var text = document.getElementById(button.dataset.copy).textContent;
+        navigator.clipboard.writeText(text).then(function () {
+          var label = button.querySelector("span");
+          label.textContent = "Copied";
+          setTimeout(function () { label.textContent = "Copy"; }, 1500);
+        });
+      });
+    });
+  </script>
 </body>
 </html>

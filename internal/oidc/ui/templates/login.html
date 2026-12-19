@@ -1,46 +1,84 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <title>Sign in · Percival</title>
+  <title>Sign in to {{.ClientID}} · Percival</title>
   {{template "style"}}
 </head>
 <body>
-  <main class="card">
-    {{template "brand"}}
-    <h1>Sign in</h1>
-    {{template "request" .}}
+  <div class="shell">
+    <div class="frame">
+      <aside class="panel">
+        {{template "brand"}}
+        <div>
+          <p class="panel-title">{{.ClientID}} wants to know who you are.</p>
+          <div class="request">
+            <div class="row"><span>Returns to</span><span class="mono">{{.RedirectURI}}</span></div>
+            <div class="row"><span>Flow</span><span>Authorization code{{if .PKCE}} + PKCE{{end}}</span></div>
+            {{if .Scopes}}
+            <div class="scopes"><span>Scopes</span>
+              <span class="pills">{{range .Scopes}}<span class="pill mono {{if eq . "openid"}}sage{{else}}white{{end}}">{{.}}</span>{{end}}</span>
+            </div>
+            {{end}}
+          </div>
+        </div>
+        {{template "castle"}}
+      </aside>
 
-    <form class="signin" method="post" action="authorize">
-      {{template "request-fields" .}}
-      <label class="field">
-        Username
-        <input name="username" value="{{.Username}}" autocomplete="username"
-               autocapitalize="none" spellcheck="false" {{if not .Username}}autofocus{{end}}>
-      </label>
-      <label class="field">
-        Password
-        <input type="password" name="password" autocomplete="current-password" {{if .Username}}autofocus{{end}}>
-      </label>
-      {{if .Error}}<div class="note error" role="alert">{{.Error}}</div>{{end}}
-      <button class="btn primary" type="submit">Sign in</button>
-    </form>
+      <main class="content">
+        <div>
+          <h1>Who's signing in?</h1>
+          <p class="lead">Pick a test user. {{.ClientID}} gets their claims.</p>
 
-    <div class="divider">or pick a user</div>
-    <form method="post" action="authorize" class="users">
-      {{template "request-fields" .}}
-      {{range .Users}}
-      <button class="user" type="submit" name="username" value="{{.Username}}">
-        {{template "user" .}}
-        <span class="arrow" aria-hidden="true">→</span>
-      </button>
-      {{end}}
-    </form>
+          <form method="post" action="authorize" class="users" id="users">
+            {{template "request-fields" .}}
+            {{range $i, $u := .Users}}
+            <button class="pick" type="submit" name="username" value="{{$u.Username}}">
+              {{if lt $i 9}}<kbd title="Press {{inc $i}}">{{inc $i}}</kbd>{{end}}
+              {{template "avatar" $u}}
+              <span class="who">
+                <span class="name">{{$u.Name}}</span>
+                <span class="sub">{{$u.Subtitle}}</span>
+                {{if or $u.HasPassword $u.Claims}}<span class="pills">{{if $u.HasPassword}}<span class="pill rose">{{template "lock"}}password</span>{{end}}{{template "claims" $u}}</span>{{end}}
+              </span>
+              <svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            {{end}}
+          </form>
 
-    <form method="post" action="authorize" class="cancel">
-      {{template "request-fields" .}}
-      <button class="btn ghost" type="submit" name="action" value="cancel">Cancel and go back to {{.ClientID}}</button>
-    </form>
-    {{template "footer"}}
-  </main>
+          <details class="typed"{{if or .Username .Error}} open{{end}}>
+            <summary>Testing a login form? <b>Type a username and password</b></summary>
+            <form class="signin" method="post" action="authorize">
+              {{template "request-fields" .}}
+              <label class="field">
+                Username
+                <input name="username" value="{{.Username}}" autocomplete="username"
+                       autocapitalize="none" spellcheck="false">
+              </label>
+              <label class="field">
+                Password
+                <input type="password" name="password" autocomplete="current-password"{{if .Error}} aria-invalid="true" aria-describedby="signin-error"{{end}}{{if .Username}} autofocus{{end}}>
+              </label>
+              {{if .Error}}<p class="error" id="signin-error" role="alert">{{.Error}}</p>{{end}}
+              <button class="btn" type="submit">Sign in</button>
+            </form>
+          </details>
+
+          <form method="post" action="authorize" class="cancel">
+            {{template "request-fields" .}}
+            <button class="link" type="submit" name="action" value="cancel">Cancel</button> · {{.ClientID}} gets access_denied
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    // Number keys pick a user: 1 for the first, 2 for the second…
+    document.addEventListener("keydown", function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey || !/^[1-9]$/.test(e.key)) return;
+      if (e.target.closest && e.target.closest("input, textarea, select")) return;
+      var pick = document.querySelectorAll("#users .pick")[Number(e.key) - 1];
+      if (pick) { e.preventDefault(); pick.click(); }
+    });
+  </script>
 </body>
 </html>

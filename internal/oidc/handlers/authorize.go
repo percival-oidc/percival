@@ -98,18 +98,20 @@ func (a authorizeRequest) redirect(w http.ResponseWriter, r *http.Request, param
 // loginPage is what the login screen shows. Username fills the form: with the login_hint,
 // and again after a failed sign-in or after picking a user that has a password.
 type loginPage struct {
-	ClientID string
-	Username string
-	Error    string
-	Request  []hiddenField
-	Scopes   []string
-	Users    []ui.UserView
+	ClientID    string
+	RedirectURI string
+	Username    string
+	Error       string
+	Request     []hiddenField
+	Scopes      []string
+	Users       []ui.UserView
+	PKCE        bool
 }
 
 func (a authorizeRequest) page(p *provider.Provider) loginPage {
 	return loginPage{
-		Request: hiddenFields(a.values()), ClientID: a.ClientID,
-		Scopes: strings.Fields(a.Scope), Users: ui.UserViews(p),
+		Request: hiddenFields(a.values()), ClientID: a.ClientID, RedirectURI: a.RedirectURI,
+		PKCE: a.CodeChallenge != "", Scopes: strings.Fields(a.Scope), Users: ui.UserViews(p),
 	}
 }
 
