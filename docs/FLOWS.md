@@ -13,7 +13,28 @@
 | `GET /` | Issuer, users and registered apps |
 | `GET /livez`, `GET /readyz` | Health checks |
 
-When `issuer` has a path, every endpoint but the health checks lives under it.
+When `issuer` has a path, the OIDC endpoints live under it. Health checks and the optional
+metadata identity endpoint use paths from the server root.
+
+## Metadata identity
+
+To enable `GET /metadata/identity`, configure the numeric ID of a test service account.
+
+```yaml
+metadata_identity:
+  service_account_id: "123456789012345678901"
+```
+
+```sh
+curl -G -H 'Metadata-Flavor: Google' \
+  --data-urlencode 'audience=api://AzureADTokenExchange' \
+  http://localhost:8080/metadata/identity
+```
+
+The response is a plain-text ID token signed by Percival. Its `sub` is the configured service
+account ID, and its `aud` is the requested audience. It uses Percival's issuer and token lifetime.
+The optional `format` and `licenses` query parameters are accepted for Google client compatibility.
+The response contains service account claims in either format. VM details and licenses are omitted.
 
 ## What is standard
 
