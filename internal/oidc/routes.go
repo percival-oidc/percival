@@ -6,8 +6,8 @@ import (
 	"github.com/percival-oidc/percival/internal/oidc/provider"
 )
 
-// RegisterHTTPRoutes registers the provider's endpoints under the issuer's path, so an
-// issuer like http://localhost:8080/tenant/v2.0 serves /tenant/v2.0/...
+// RegisterHTTPRoutes registers the OIDC endpoints under the issuer's path and the optional
+// metadata identity endpoint at the server root.
 func RegisterHTTPRoutes(srv api.RouterProvider, p *provider.Provider) {
 	mux := srv.Router()
 	base := p.BasePath()
@@ -22,4 +22,7 @@ func RegisterHTTPRoutes(srv api.RouterProvider, p *provider.Provider) {
 	mux.HandleFunc("POST "+base+"/userinfo", handlers.NewUserinfoHandler(p))
 	mux.HandleFunc("GET "+base+"/logout", handlers.NewLogoutHandler())
 	mux.Handle("GET "+base+"/assets/", handlers.NewAssetsHandler(base+"/assets/"))
+	if p.MetadataIdentityEnabled() {
+		mux.HandleFunc("GET /metadata/identity", handlers.NewMetadataIdentityHandler(p))
+	}
 }

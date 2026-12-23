@@ -112,6 +112,11 @@ type WorkloadIdentity struct {
 	DefaultAudience string `yaml:"default_audience"`
 }
 
+// MetadataIdentity configures the test service account attached to the metadata endpoint.
+type MetadataIdentity struct {
+	ServiceAccountID string `yaml:"service_account_id"`
+}
+
 // Subject types (OpenID Connect Core 8).
 const (
 	SubjectPublic   = "public"
@@ -126,10 +131,11 @@ type ProviderConfig struct {
 	SigningKeyPEM  string `yaml:"-"`
 	// SubjectType is public (a user has the same sub everywhere) or pairwise (each
 	// audience gets its own sub for the user).
-	SubjectType      string           `yaml:"subject_type"`
-	WorkloadIdentity WorkloadIdentity `yaml:"workload_identity"`
-	Users            []User           `yaml:"users"`
-	Clients          []Client         `yaml:"clients"`
+	SubjectType      string            `yaml:"subject_type"`
+	WorkloadIdentity WorkloadIdentity  `yaml:"workload_identity"`
+	MetadataIdentity *MetadataIdentity `yaml:"metadata_identity"`
+	Users            []User            `yaml:"users"`
+	Clients          []Client          `yaml:"clients"`
 	// Permissive also accepts client_ids that aren't registered (see README).
 	Permissive bool          `yaml:"permissive"`
 	TokenTTL   time.Duration `yaml:"token_ttl"`
@@ -186,6 +192,12 @@ func (c *ProviderConfig) Validate() error {
 	}
 	if c.WorkloadIdentity.DefaultAudience == "" {
 		c.WorkloadIdentity.DefaultAudience = DefaultWorkloadAudience
+	}
+	if c.MetadataIdentity != nil {
+		id := c.MetadataIdentity.ServiceAccountID
+		if id == "" || strings.Trim(id, "0123456789") != "" {
+			return errors.New("metadata_identity.service_account_id must contain only digits")
+		}
 	}
 	switch c.SubjectType {
 	case "":

@@ -43,6 +43,7 @@ type Options struct {
 	IssuerPath string // e.g. "/tenant/v2.0"
 	// WorkloadAudience is workload_identity.default_audience. Empty: the default.
 	WorkloadAudience string
+	MetadataIdentity *config.MetadataIdentity
 	// SubjectType is subject_type: public (default) or pairwise.
 	SubjectType string
 	Users       []config.User
@@ -64,6 +65,7 @@ func NewServer(t *testing.T, opts Options) *Server {
 		Issuer: ts.URL + opts.IssuerPath, Users: opts.Users,
 		TokenTTL: time.Hour, RefreshTTL: 24 * time.Hour,
 		WorkloadIdentity: config.WorkloadIdentity{DefaultAudience: opts.WorkloadAudience},
+		MetadataIdentity: opts.MetadataIdentity,
 		Permissive:       opts.Permissive,
 		SubjectType:      opts.SubjectType,
 		Clients:          []config.Client{WebApp, OtherApp},
